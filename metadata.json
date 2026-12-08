@@ -1,0 +1,6 @@
+{
+  "name": "BigSmall",
+  "description": "Log Big and Small sequences with numbers up to thousands of entries and analyze patterns with AI predictions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

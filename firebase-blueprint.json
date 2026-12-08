@@ -1,0 +1,51 @@
+{
+  "entities": {
+    "LogEntry": {
+      "title": "LogEntry",
+      "description": "A logged Big/Small outcome with optional entered number and AI prediction tracking.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "sequenceIndex": {
+          "type": "integer",
+          "description": "Monotonic 1-based sequence index of the log entry."
+        },
+        "choice": {
+          "type": "string",
+          "enum": ["BIG", "SMALL"],
+          "description": "Outcome logged by the user."
+        },
+        "numberValue": {
+          "type": "integer",
+          "description": "Optional integer number entered with the log."
+        },
+        "predictedChoice": {
+          "type": "string",
+          "enum": ["BIG", "SMALL"],
+          "description": "AI prediction that was active before this entry was logged."
+        },
+        "matchedPrediction": {
+          "type": "boolean",
+          "description": "Whether the logged choice matched the active AI prediction."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "sequenceIndex", "choice", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/logs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/LogEntry"
+      },
+      "description": "Per-user subcollection of Big/Small sequence logs supporting thousands of entries."
+    }
+  }
+}

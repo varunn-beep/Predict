@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLogEntry(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.sequenceIndex is int &&
+             data.sequenceIndex >= 1 &&
+             data.sequenceIndex <= 10000000 &&
+             data.choice in ['BIG', 'SMALL'] &&
+             (!('numberValue' in data) || (data.numberValue is int && data.numberValue >= -1000000000 && data.numberValue <= 1000000000)) &&
+             (!('predictedChoice' in data) || data.predictedChoice in ['BIG', 'SMALL']) &&
+             (!('matchedPrediction' in data) || data.matchedPrediction is bool) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/logs/{logId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(logId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(logId) &&
+                       incoming().keys().hasAll(['userId', 'sequenceIndex', 'choice', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'sequenceIndex', 'choice', 'numberValue', 'predictedChoice', 'matchedPrediction', 'createdAt']) &&
+                       isValidLogEntry(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(logId) &&
+                       isValidLogEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().sequenceIndex == existing().sequenceIndex &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['choice', 'numberValue', 'predictedChoice', 'matchedPrediction']);
+
+      allow delete: if isOwner(userId) && isValidId(logId);
+    }
+  }
+}

@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">BigSmall</string>
+    <string name="big_label">BIG</string>
+    <string name="small_label">SMALL</string>
+    <string name="upcoming_prediction_label">UPCOMING AI PREDICTION</string>
+    <string name="number_input_hint">Enter number (optional)</string>
+    <string name="sign_in_title">BigSmall AI</string>
+    <string name="sign_in_subtitle">Log thousands of Big &amp; Small outcomes with numbers and uncover hidden patterns with Gemini AI.</string>
+</resources>
